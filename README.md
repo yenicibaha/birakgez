@@ -61,6 +61,7 @@ Flutter app (iOS, Android) ─────┘
 - Strict Content Security Policy, HSTS and JSON-only, same-site requests.
 - Optional e-mail verification refuses about 12,700 throwaway domains. It is off in the demo.
 - Personal details and photos are erased 90 days after a booking ends. Shops can delete their account, customers their finished booking.
+- The public demo runs in portfolio mode (`PORTFOLIO=1`): a notice on every page, and all bookings with their photos and claims are deleted every night.
 - The location used for "nearest to me" never leaves the device for this server.
 
 Tests cover the business rules, access between shops and customers, malformed input, uploads, limits and account deletion. The project has not had an independent security audit.

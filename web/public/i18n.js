@@ -5,6 +5,7 @@ export const T = {
   my: ['Rezervasyonlarım', 'My bookings'], forShops: ['Esnaf', 'Shops'], info: ['Koşullar ve gizlilik', 'Terms and privacy'], admin: ['Yönetim', 'Admin'],
   from: ['Bırakış', 'Drop-off'], to: ['Alış', 'Pick-up'], near: ['Bana yakın olanı bul', 'Find nearest to me'], perDay: ['gün', 'day'],
   small: ['Küçük çanta', 'Small bag'], large: ['Büyük bavul', 'Large suitcase'], smallHint: ['sırt çantası, kabin boy', 'backpack, cabin size'], largeHint: ['kabin boydan büyük', 'bigger than cabin size'],
+  portfolio: ['Portfolyo demosu: gerçek bilgi girmeyin. Rezervasyonlar her gece silinir.', 'Portfolio demo: do not enter real details. Bookings are deleted every night.'],
   free: ['{n} çantalık yer var', 'Space for {n} bags'], full: ['Bu tarihlerde dolu', 'Full on these dates'], demo: ['DEMO nokta: gerçek değil, bavul götürmeyin', 'DEMO location: not real, do not bring bags'],
   depositShop: ['Depozito', 'Deposit'], depositNone: ['Depozito yok', 'No deposit'], hours: ['Saatler', 'Hours'], closedOn: ['Kapalı', 'Closed'], directions: ['Yol tarifi', 'Directions'], reserve: ['Yer ayır', 'Reserve'],
   myPhoto: ['Bavulunun fotoğrafını çek', 'Photograph your bags'], myPhotoHint: ['Bırakmadan önce çek. Dükkân da ayrıca çeker. İkisi de hasar durumunda kanıt olarak saklanır.', 'Do this before drop-off. The shop takes its own photo too. Both are kept as evidence in case of damage.'], myPhotoSave: ['Fotoğrafı kaydet', 'Save photos'],

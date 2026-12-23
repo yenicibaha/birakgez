@@ -14,6 +14,7 @@ const strings = <String, List<String>>{
   'large': ['Büyük bavul', 'Large suitcase'],
   'smallHint': ['sırt çantası, kabin boy', 'backpack, cabin size'],
   'largeHint': ['kabin boydan büyük', 'bigger than cabin size'],
+  'portfolio': ['Portfolyo demosu: gerçek bilgi girmeyin. Rezervasyonlar her gece silinir.', 'Portfolio demo: do not enter real details. Bookings are deleted every night.'],
   'free': ['{n} çantalık yer var', 'Space for {n} bags'],
   'full': ['Bu tarihlerde dolu', 'Full on these dates'],
   'demo': ['DEMO nokta: gerçek değil, bavul götürmeyin', 'DEMO location: not real, do not bring bags'],

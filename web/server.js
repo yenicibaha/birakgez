@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, shop_id INTEGER, expi
 
 export function createApp(opt = {}) {
   const cfg = { dataDir: join(HERE, 'var'), adminPassword: '', trustProxy: false, secure: false, commission: 15,
-    retentionDays: 90, demo: false, demoPassword: '', operatorName: '', operatorContact: '', now: () => Date.now(), limits: true,
+    retentionDays: 90, demo: false, portfolio: false, demoPassword: '', operatorName: '', operatorContact: '', now: () => Date.now(), limits: true,
     mail: null, mx: undefined, // mail: async ({ to, subject, text }); without it e-mail verification is off
     ...opt };
   if (cfg.dataDir !== ':memory:') mkdirSync(cfg.dataDir, { recursive: true });
@@ -204,6 +204,13 @@ export function createApp(opt = {}) {
     const old = all(`SELECT id FROM bookings b WHERE erased=0 AND status IN('returned','cancelled','expired') AND COALESCE(out_at,created)<?
       AND NOT EXISTS(SELECT 1 FROM claims c WHERE c.booking_id=b.id AND c.status='open')`, cut);
     for (const { id } of old) erase(id);
+    wipe();
+  }
+  // Portfolio mode: bookings are only try-outs, so those made before today (Turkish time) are removed completely.
+  function wipe() {
+    if (!cfg.portfolio) return;
+    const cut = Date.parse(today() + 'T00:00:00+03:00'), old = 'SELECT id FROM bookings WHERE created<?';
+    tx(() => { for (const t of ['photos', 'claims']) run(`DELETE FROM ${t} WHERE booking_id IN(${old})`, cut); run('DELETE FROM bookings WHERE created<?', cut); });
   }
   function backup() {
     if (cfg.dataDir === ':memory:') return;
@@ -255,7 +262,7 @@ export function createApp(opt = {}) {
   };
 
   const routes = [
-    ['GET', '/api/config', () => ({ today: today(), operator: cfg.operatorName, contact: cfg.operatorContact, retention: cfg.retentionDays, commission: cfg.commission, verify: !!cfg.mail })],
+    ['GET', '/api/config', () => ({ today: today(), operator: cfg.operatorName, contact: cfg.operatorContact, retention: cfg.retentionDays, commission: cfg.commission, verify: !!cfg.mail, portfolio: cfg.portfolio })],
     ['POST', '/api/email/code', async c => {
       need(cfg.mail, 'not_found', 404);
       limit('code:' + c.ip, 10, 3600000);
@@ -456,7 +463,7 @@ export function createApp(opt = {}) {
   const files = new Map(readdirSync(join(HERE, 'public')).map(f => ['/' + f, { type: TYPES[extname(f)], data: readFileSync(join(HERE, 'public', f)) }]));
   // Plain pages for the app stores and for people without JavaScript.
   const esc = v => String(v).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
-  const page = (title, html) => ({ type: TYPES['.html'], data: `<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} - BırakGez</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><header id="top"><a class="brand" href="/">BırakGez</a></header><main>${html}</main></html>` });
+  const page = (title, html) => ({ type: TYPES['.html'], data: `<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} - BırakGez</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><header id="top"><a class="brand" href="/">BırakGez</a></header>${cfg.portfolio ? '<p id="demobar">Portfolyo demosu: gerçek bilgi girmeyin. Rezervasyonlar her gece silinir. / Portfolio demo: do not enter real details. Bookings are deleted every night.</p>' : ''}<main>${html}</main></html>` });
   const who = cfg.operatorName ? `<p>${esc(cfg.operatorName)}, ${esc(cfg.operatorContact)}</p>` : '<p>Henüz tanımlanmadı. / Not set yet.</p>';
   const terms = i => TERMS[i].map(([a, b]) => `<h2>${esc(a)}</h2><p>${esc(b.replace('{n}', cfg.retentionDays))}</p>`).join('');
   const pages = new Map([
@@ -516,11 +523,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     : e.MAIL_LOG === '1' ? async m => console.log(`mail to ${m.to}: ${m.subject}`) : null;
   if (!mail) console.warn('SMTP_* is not set: e-mail verification is OFF.');
   const app = createApp({ mail, dataDir: e.DATA_DIR || join(HERE, 'var'), adminPassword: e.ADMIN_PASSWORD || '', trustProxy: e.TRUST_PROXY === '1', secure: e.SECURE_COOKIES === '1',
-    commission: Number(e.COMMISSION || 15), demo: e.DEMO === '1', demoPassword: e.DEMO_PASSWORD || '', operatorName: e.OPERATOR_NAME || '', operatorContact: e.OPERATOR_CONTACT || '' });
+    commission: Number(e.COMMISSION || 15), demo: e.DEMO === '1', portfolio: e.PORTFOLIO === '1', demoPassword: e.DEMO_PASSWORD || '', operatorName: e.OPERATOR_NAME || '', operatorContact: e.OPERATOR_CONTACT || '' });
   if ((e.ADMIN_PASSWORD || '').length < 12) console.warn('ADMIN_PASSWORD is missing or shorter than 12 characters.');
   const safe = fn => () => { try { fn(); } catch (err) { console.error(err); } };
   safe(app.backup)();
-  setInterval(safe(app.housekeeping), 3600000);
+  setInterval(safe(app.housekeeping), 600000);
   setInterval(safe(app.sweep), 60000);
   setInterval(safe(app.backup), DAY);
   app.server.listen(Number(e.PORT || 4041), () => console.log('BirakGez listening on ' + (e.PORT || 4041)));

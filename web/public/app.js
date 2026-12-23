@@ -296,6 +296,8 @@ async function adminPage() {
 }
 
 // ---------- router ----------
+// The map page fills the screen below the demo notice, whose height depends on language and width.
+const barSize = new ResizeObserver(([e]) => document.body.style.setProperty('--bar', e.target.offsetHeight + 'px'));
 async function draw(scroll) {
   const me = ++drawing, [, a, b] = location.hash.split('/');
   document.documentElement.lang = lang ? 'en' : 'tr';
@@ -305,6 +307,7 @@ async function draw(scroll) {
   after = null;
   try {
     if (!cfg.today) { cfg = await api('config'); dates = { start: cfg.today, end: cfg.today }; }
+    if (cfg.portfolio) { const bar = document.getElementById('demobar'); bar.textContent = t('portfolio'); bar.hidden = false; barSize.observe(bar); }
     v = await (a === 's' ? shopPage(b) : a === 'r' ? (b ? bookingPage(b) : mine()) : a === 'esnaf' ? (b ? shopBooking(b) : shopHome()) : a === 'yonetim' ? adminPage() : a === 'bilgi' ? infoPage() : home());
   } catch (e) { v = [h('div', { class: 'card empty' }, h('p', {}, errText(e)), h('a', { class: 'btn', href: '#/' }, t('back')))]; }
   if (me !== drawing) return; // a newer navigation already won

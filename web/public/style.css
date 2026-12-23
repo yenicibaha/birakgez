@@ -6,6 +6,8 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Asap,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
 svg{display:block}
+#demobar{margin:0;padding:8px 16px;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;text-align:center;flex:none}
+#demobar[hidden]{display:none}
 header{background:#fff;padding:6px max(16px,calc((100vw - 648px)/2));min-height:58px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font:800 23px/1 Sansita,Georgia,serif}
 nav{display:flex;align-items:center}
@@ -90,7 +92,7 @@ form>.grid:first-child{margin-top:22px}
 /* home: map, dates, shops */
 .mapmode header{padding-left:16px;padding-right:16px}
 .mapmode main{max-width:none;padding:0;flex:none}
-.explore{position:relative;height:calc(100vh - 59px);height:calc(100dvh - 59px);min-height:600px;overflow:hidden}
+.explore{position:relative;height:calc(100vh - 59px - var(--bar,0px));height:calc(100dvh - 59px - var(--bar,0px));min-height:600px;overflow:hidden}
 #map{position:absolute;inset:0;z-index:0;background:#e6eae7;font:inherit}
 
 #map .leaflet-bottom{bottom:var(--sheet,0)}
