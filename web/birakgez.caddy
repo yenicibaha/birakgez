@@ -1,0 +1,5 @@
+birakgez.92-5-50-141.sslip.io {
+	encode zstd gzip
+	header X-Robots-Tag "noindex"
+	reverse_proxy birakgez:8080
+}

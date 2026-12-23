@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+// The map library has no Intel simulator build.
+EXCLUDED_ARCHS[sdk=iphonesimulator*]=i386 x86_64
+// Your own signing team, kept out of Git.
+#include? "Local.xcconfig"

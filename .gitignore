@@ -1,0 +1,14 @@
+.DS_Store
+.env
+*.sqlite*
+var/
+node_modules/
+.idea/
+*.iml
+key.properties
+*.jks
+*.keystore
+# Working documents that are not part of the code
+web/docs/
+web/tanitim/
+mobile/ios/Flutter/Local.xcconfig
