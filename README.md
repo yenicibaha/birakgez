@@ -87,7 +87,7 @@ More detail: [web/README.md](web/README.md) and [mobile/README.md](mobile/README
 
 ## Status
 
-A working pilot. Before real bags are accepted it still needs insurance, legal review and the first real shops.
+A non-commercial portfolio project. Everything works end to end, but the shops are demos and no real bags or payments are accepted.
 
 ## Credits
 
