@@ -3,7 +3,7 @@
 <p align="center"><b>Leave your bags at a local shop and explore the city hands-free.</b><br>
 A luggage storage marketplace for Turkey: a map-based web app, a Flutter app and the server behind both.</p>
 
-<p align="center"><a href="https://birakgez.92-5-50-141.sslip.io"><b>Live demo</b></a> · Turkish and English · demo shops only, please do not bring real bags</p>
+<p align="center"><a href="https://baha.is-a.dev/birakgez/"><b>Live demo</b></a> · Turkish and English · demo shops only, please do not bring real bags</p>
 
 ![Map of partner shops with prices per day](docs/images/web-home.png)
 
