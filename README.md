@@ -1,9 +1,10 @@
-<p align="center"><img src="docs/images/banner.png" alt="BırakGez" width="640"></p>
+<p align="center"><img src="docs/images/cover.png" alt="BırakGez: map of partner shops, two photos of every bag, hand-over with a code and PIN"></p>
 
-<p align="center"><b>Leave your bags at a local shop and explore the city hands-free.</b><br>
-A luggage storage marketplace for Turkey: a map-based web app, a Flutter app and the server behind both.</p>
+<p align="center"><b>Leave your bags at a local shop and explore the city hands-free.</b></p>
 
-<p align="center"><a href="https://baha.is-a.dev/birakgez/"><b>Live demo</b></a> · Turkish and English · demo shops only, please do not bring real bags</p>
+<p align="center"><a href="https://baha.is-a.dev/birakgez/">Live demo</a> · <a href="#what-it-does">What it does</a> · <a href="#mobile-app">Mobile app</a> · <a href="#how-it-is-built">How it is built</a> · <a href="#run-it">Run it</a></p>
+
+A luggage storage marketplace for Turkey: a map-based web app, a Flutter app and the server behind both. In Turkish and English. The demo has demo shops only, please do not bring real bags.
 
 ![Map of partner shops with prices per day](docs/images/web-home.png)
 
