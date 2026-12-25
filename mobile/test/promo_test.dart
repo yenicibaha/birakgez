@@ -1,13 +1,16 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:birakgez/look.dart';
+import 'package:birakgez/look.dart' hide green, ink, line, red, soft;
+import 'package:birakgez/look.dart' as app show ink;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Renders the promotional images and the app icon: flutter test --dart-define=PROMO_DIR=/output/folder test/promo_test.dart
+// Posters are made for paper, so they keep dark ink on light squares.
+const ink = Color(0xFF14231C), soft = Color(0xFFEDF1EE), line = Color(0xFFD3DBD6), red = Color(0xFFC8321F), green = Color(0xFF0F5B46);
 const dir = String.fromEnvironment('PROMO_DIR');
 TextStyle head(double s, [Color c = ink]) => TextStyle(fontFamily: 'Asap', fontWeight: FontWeight.w700, fontSize: s, height: 1.06, color: c);
 TextStyle body(double s, [Color c = ink]) => TextStyle(fontFamily: 'Asap', fontWeight: FontWeight.w600, fontSize: s, height: 1.35, color: c);
@@ -26,7 +29,7 @@ Widget grid(List<String> rows, {Color free = soft, Color full = ink}) => Column(
       ],
     ]);
 Widget sheet(Color c, List<Widget> kids, [double pad = 24]) => ColoredBox(color: c, child: Padding(padding: EdgeInsets.all(pad), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: kids)));
-Widget half(String who, Color wall) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [AspectRatio(aspectRatio: 1, child: ColoredBox(color: wall, child: const FractionallySizedBox(widthFactor: .66, heightFactor: .66, child: FittedBox(child: Bag(48, large: true, weight: 1.8))))), const SizedBox(height: 10), Text(who, style: body(16, Colors.white))]));
+Widget half(String who, Color wall) => Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [AspectRatio(aspectRatio: 1, child: ColoredBox(color: wall, child: const FractionallySizedBox(widthFactor: .66, heightFactor: .66, child: FittedBox(child: Bag(48, large: true, weight: 1.8, color: ink))))), const SizedBox(height: 10), Text(who, style: body(16, Colors.white))]));
 
 final intro = sheet(Colors.white, [Text('Otelden çıktın.\nBavulun ne olacak?', style: head(35)), const Spacer(), grid(const ['..c..', 's...c', '..S..']), const Spacer(), Text('Yakındaki dükkâna bırak, elin boş gez.', style: body(16.5)), const SizedBox(height: 14), brand(25)]);
 final photos = sheet(green, [Text('Aynı bavul,\niki fotoğraf.', style: head(43, Colors.white)), const Spacer(), Row(crossAxisAlignment: CrossAxisAlignment.start, children: [half('Müşteri çekti', soft), const SizedBox(width: 12), half('Esnaf çekti', line)]), const Spacer(), brand(25, Colors.white)]);
@@ -45,11 +48,11 @@ final poster = sheet(Colors.white, [
     brand(31),
   ]),
 ], 30);
-const icon = ColoredBox(color: Colors.white, child: Center(child: CustomPaint(size: Size(148, 148), painter: LogoPainter())));
+const icon = ColoredBox(color: paper, child: Center(child: CustomPaint(size: Size(148, 148), painter: LogoPainter())));
 
 /// Android crops adaptive icons to a circle, so the mark stays inside the safe zone.
 const adaptive = Center(child: CustomPaint(size: Size(112, 112), painter: LogoPainter()));
-const banner = ColoredBox(color: Colors.white, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [CustomPaint(size: Size(150, 150), painter: LogoPainter()), SizedBox(width: 40), Text('BırakGez', style: TextStyle(fontFamily: 'Sansita', fontWeight: FontWeight.w800, fontSize: 120, color: ink))]));
+const banner = ColoredBox(color: paper, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [CustomPaint(size: Size(150, 150), painter: LogoPainter()), SizedBox(width: 40), Text('BırakGez', style: TextStyle(fontFamily: 'Sansita', fontWeight: FontWeight.w800, fontSize: 120, color: app.ink))]));
 
 void main() {
   testWidgets('promo images', (t) async {

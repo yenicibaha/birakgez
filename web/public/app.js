@@ -36,7 +36,7 @@ const toast = m => { const e = document.getElementById('toast'); e.textContent =
 const errText = e => T['e_' + e.message] ? t('e_' + e.message) : t('e_other');
 async function api(path, body, tok) {
   let r;
-  try { r = await fetch('/api/' + path, { method: body ? 'POST' : 'GET', headers: { ...(body && { 'Content-Type': 'application/json' }), ...(tok && { 'X-Booking': tok }) }, body: body && JSON.stringify(body) }); }
+  try { r = await fetch('api/' + path, { method: body ? 'POST' : 'GET', headers: { ...(body && { 'Content-Type': 'application/json' }), ...(tok && { 'X-Booking': tok }) }, body: body && JSON.stringify(body) }); }
   catch { throw new Error('network'); }
   const v = await r.json().catch(() => ({ error: 'server' }));
   if (!r.ok) throw Object.assign(new Error(v.error), { status: r.status });
@@ -83,9 +83,9 @@ async function streets(m) {
     if (!document.createElement('canvas').getContext('webgl2')) throw new Error('no WebGL');
     if (!L.maplibreGL) {
       window.maplibregl ??= await import('./maplibre-gl.mjs');
-      await new Promise((ok, no) => document.head.append(h('script', { src: '/leaflet-maplibre-gl.js', onload: ok, onerror: no })));
+      await new Promise((ok, no) => document.head.append(h('script', { src: 'leaflet-maplibre-gl.js', onload: ok, onerror: no })));
     }
-    if (m === map) L.maplibreGL({ style: 'https://tiles.openfreemap.org/styles/liberty', attribution: link('https://openfreemap.org', 'OpenFreeMap') + ' &copy; ' + link('https://openmaptiles.org', 'OpenMapTiles') + ' ' + OSM }).addTo(m);
+    if (m === map) L.maplibreGL({ style: new URL('map-dark.json', document.baseURI).href, attribution: link('https://openfreemap.org', 'OpenFreeMap') + ' &copy; ' + link('https://openmaptiles.org', 'OpenMapTiles') + ' ' + OSM }).addTo(m);
   } catch (e) {
     console.warn(e);
     if (m === map) L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM }).addTo(m);
@@ -115,7 +115,7 @@ function photoRow(list, url, tok) {
 }
 const bothPhotos = (b, url, tok) => h('div', { class: 'halves' }, [['customer', 'photoMine'], ['shop', 'photoShop']].map(([by, k]) => { const l = b.photos.filter(p => p.by === by && p.stage === 'in'); return h('div', {}, h('b', {}, t(k)), l.length ? photoRow(l, url, tok) : h('p', { class: 'muted' }, t(b.no_customer_photo && by === 'customer' ? 'noCustPhotoNote' : 'photoNone'))); }));
 const otherPhotos = b => b.photos.filter(p => p.stage !== 'in');
-const shopImage = s => s.has_photo && h('img', { class: 'shopimg', src: `/api/shops/${s.id}/photo`, alt: s.name, loading: 'lazy' });
+const shopImage = s => s.has_photo && h('img', { class: 'shopimg', src: `api/shops/${s.id}/photo`, alt: s.name, loading: 'lazy' });
 const bookingRows = b => [[t('status'), pill(b.status)], [t('dates'), b.start === b.end ? day(b.start) : `${day(b.start)} - ${day(b.end)}`], [t('bags'), t('bagsN', { s: b.small, l: b.large })], [t('fee'), money(b.price)],
   b.status === 'booked' && b.deposit > 0 && [t('depositShop'), money(b.deposit)], b.extra > 0 && [t('extra'), money(b.extra)], b.tag && [t('tagNo'), b.tag], b.deposit_taken > 0 && [t('depTaken'), money(b.deposit_taken)],
   b.status === 'returned' && b.deposit_taken > 0 && [t('depBack'), money(b.deposit_returned)], b.withhold_reason && [t('withheld'), b.withhold_reason], b.release_note && [t('released'), b.release_note]];
@@ -183,7 +183,7 @@ async function home() {
     const show = [...pts.slice(0, pos ? 3 : 50).map(s => [s.lat, s.lng]), ...(pos ? [[pos.lat, pos.lng]] : [])];
     if (shops.length) pick(shops[0], false);
     box.style.setProperty('--sheet', under() + 'px');
-    if (show.length) map.fitBounds(show, { paddingTopLeft: [side() + 50, over() + 80], paddingBottomRight: [50, under() + 30], maxZoom: 15 });
+    if (show.length) map.fitBounds(show, { paddingTopLeft: [side() + 50, over() + 80], paddingBottomRight: [50, under() + 30], maxZoom: 15, animate: false });
   };
   return h('div', { class: 'explore' }, box,
     h('section', { class: 'search' }, h('h1', {}, t('title')), h('p', { class: 'lead' }, t('lead')), h('div', { class: 'when' }, datePick(draw),
@@ -217,10 +217,10 @@ async function bookingPage(tok) {
   const send = async (p, body) => { await api('booking/' + p, body, tok); draw(); };
   return [b.shop.is_demo && h('div', { class: 'note bad' }, t('demo')),
     (b.status === 'booked' || b.status === 'stored') && h('section', { class: 'pass' }, h('h1', {}, t('showCode')), boxes(b.code), b.pin && [h('h2', {}, t('pin')), boxes(b.pin, 'secret')], h('p', {}, t(b.pin ? 'pinHint' : 'pinLater'))),
-    h('div', { class: 'card' }, h('h3', {}, b.shop.name), h('p', {}, `${b.shop.address}, ${b.shop.district}`), h('p', { class: 'muted' }, `${t('hours')}: ${b.shop.open}-${b.shop.close}`), details(bookingRows(b)), b.status !== 'booked' && bothPhotos(b, id => '/api/booking/photo/' + id, tok), photoRow(otherPhotos(b), id => '/api/booking/photo/' + id, tok),
+    h('div', { class: 'card' }, h('h3', {}, b.shop.name), h('p', {}, `${b.shop.address}, ${b.shop.district}`), h('p', { class: 'muted' }, `${t('hours')}: ${b.shop.open}-${b.shop.close}`), details(bookingRows(b)), b.status !== 'booked' && bothPhotos(b, id => 'api/booking/photo/' + id, tok), photoRow(otherPhotos(b), id => 'api/booking/photo/' + id, tok),
       h('div', { class: 'actions' }, !b.shop.is_demo && [h('a', { class: 'btn', href: mapLink(b.shop), target: '_blank', rel: 'noopener' }, t('directions')), h('a', { class: 'btn ghost', href: 'tel:' + b.shop.phone }, b.shop.phone)],
         action(t('copy'), async () => { await navigator.clipboard.writeText(location.href); toast(t('copied')); }), b.status === 'booked' && action(t('cancel'), () => confirm(t('sure')) && send('cancel', {})), b.erasable && action(t('eraseMine'), async () => { if (!confirm(t('sure'))) return; await api('booking/erase', {}, tok); store.set('mine', store.get('mine', []).filter(x => x.token !== tok)); toast(t('erased')); location.hash = '#/r'; }))),
-    b.status === 'booked' && h('div', { class: 'card' }, h('h3', {}, t('myPhoto')), h('p', { class: 'muted' }, t('myPhotoHint')), photoRow(b.photos, id => '/api/booking/photo/' + id, tok), b.photos.length < 4 && form([camera(t('addPhotos'), true, 4 - b.photos.length)], t('myPhotoSave'), async e => send('photos', { photos: await readPhotos(e.photos) }))),
+    b.status === 'booked' && h('div', { class: 'card' }, h('h3', {}, t('myPhoto')), h('p', { class: 'muted' }, t('myPhotoHint')), photoRow(b.photos, id => 'api/booking/photo/' + id, tok), b.photos.length < 4 && form([camera(t('addPhotos'), true, 4 - b.photos.length)], t('myPhotoSave'), async e => send('photos', { photos: await readPhotos(e.photos) }))),
     h('p', { class: 'muted' }, t('saveLink')), claimCards(b, 'customer', send), claimForm(b, 'customer', send)];
 }
 const mine = () => { const m = store.get('mine', []); return [h('h1', {}, t('my')), m.length ? m.map(b => h('a', { class: 'job', href: '#/r/' + b.token }, h('span', { class: 'jobcode' }, b.code), h('span', { class: 'grow' }, h('b', {}, b.shop), h('span', { class: 'muted' }, day(b.start))))) : h('div', { class: 'empty' }, bagIcon(true), h('p', {}, t('noBookings')), h('a', { class: 'btn', href: '#/' }, t('title')))]; };
@@ -269,7 +269,7 @@ async function shopHome() {
 }
 async function shopBooking(code) {
   const url = 'shop/booking/' + encodeURIComponent(code), b = await api(url), send = async (p, body) => { await api(`${url}/${p}`, body); draw(); };
-  return [h('p', {}, h('a', { href: '#/esnaf' }, t('back'))), h('h1', {}, b.code), h('div', { class: 'card' }, details([[t('customer'), b.name], [t('shopPhone'), h('a', { href: 'tel:' + b.phone }, b.phone)], ...bookingRows(b), b.declared > 0 && [t('value'), money(b.declared)]]), bothPhotos(b, id => `/api/${url}/photo/${id}`), photoRow(otherPhotos(b), id => `/api/${url}/photo/${id}`)),
+  return [h('p', {}, h('a', { href: '#/esnaf' }, t('back'))), h('h1', {}, b.code), h('div', { class: 'card' }, details([[t('customer'), b.name], [t('shopPhone'), h('a', { href: 'tel:' + b.phone }, b.phone)], ...bookingRows(b), b.declared > 0 && [t('value'), money(b.declared)]]), bothPhotos(b, id => `api/${url}/photo/${id}`), photoRow(otherPhotos(b), id => `api/${url}/photo/${id}`)),
     b.status === 'booked' && h('div', { class: 'card' }, h('h3', {}, t('checkin')), form([photoField(t('bagPhotos'), true), field(t('tagNo'), 'tag', { required: true, maxlength: 40, placeholder: t('tagHint') }), b.deposit > 0 && num(t('depNow', { n: b.deposit }), 'deposit', b.deposit, 0, b.deposit), check(t('paid', { n: money(b.price) }), 'paid', { required: true }), !b.photos.length && check(t('noCustPhoto'), 'nophoto')],
       t('checkinDo'), async e => send('in', { tag: e.tag.value, deposit: +(e.deposit?.value || 0), paid: e.paid.checked, no_customer_photo: !!e.nophoto?.checked, photos: await readPhotos(e.photos) })), h('div', { class: 'actions' }, action(t('reject'), () => confirm(t('sure')) && send('reject', {})))),
     b.status === 'stored' && h('div', { class: 'card' }, h('h3', {}, t('checkout')), form([field(t('pinAsk'), 'pin', { inputmode: 'numeric', maxlength: 4, pattern: '[0-9]{4}', autocomplete: 'off' }), h('details', {}, h('summary', {}, t('noPin')), field(t('noPinWhy'), 'release', { maxlength: 300 })),
@@ -287,10 +287,10 @@ async function adminPage() {
   const shopCard = s => { const com = num(t('commission'), 'com', s.commission, 0, 100), set = status => async () => { await api('admin/shop/' + s.id, { status, commission: +com.querySelector('input').value }); toast(t('saved')); draw(); };
     return h('div', { class: 'card' }, shopImage(s), h('div', { class: 'row' }, h('h3', {}, s.name), pill(s.status)), s.review && h('p', { class: 'note bad' }, t('changed')), s.lat == null && h('p', { class: 'note bad' }, t('noPlace')), h('p', {}, [s.owner, s.phone, s.email].filter(Boolean).join(', ')), shopMeta(s), h('p', {}, `${money(s.price_small)} / ${money(s.price_large)}, ${t('depositShop')} ${money(s.deposit)}, ${s.capacity}`), com,
       h('div', { class: 'actions' }, action(s.status === 'active' && !s.review ? t('save') : t('approve'), set('active'), ''), s.status !== 'suspended' && action(t('suspend'), set('suspended')), action(t('reset'), async () => { if (confirm(t('sure'))) prompt(t('newPass'), (await api(`admin/shop/${s.id}/password`, {})).password); }))); };
-  return [h('div', { class: 'row' }, h('h1', {}, t('admin')), logout()), wait.length > 0 && [h('h2', {}, `${t('toApprove')} (${wait.length})`), wait.map(shopCard)], h('h2', {}, t('claims')), claims.length ? claims.map(({ b, c }) => h('div', { class: 'card' }, h('p', {}, h('b', {}, b.code), ` · ${b.shop.name} (${b.shop.phone}) · ${b.name} (${[b.phone, b.email].filter(Boolean).join(', ')})`), details(bookingRows(b)), claimCards({ claims: [c] }), bothPhotos(b, id => '/api/admin/photo/' + id), photoRow(otherPhotos(b), id => '/api/admin/photo/' + id),
+  return [h('div', { class: 'row' }, h('h1', {}, t('admin')), logout()), wait.length > 0 && [h('h2', {}, `${t('toApprove')} (${wait.length})`), wait.map(shopCard)], h('h2', {}, t('claims')), claims.length ? claims.map(({ b, c }) => h('div', { class: 'card' }, h('p', {}, h('b', {}, b.code), ` · ${b.shop.name} (${b.shop.phone}) · ${b.name} (${[b.phone, b.email].filter(Boolean).join(', ')})`), details(bookingRows(b)), claimCards({ claims: [c] }), bothPhotos(b, id => 'api/admin/photo/' + id), photoRow(otherPhotos(b), id => 'api/admin/photo/' + id),
     c.status === 'open' && (() => { const go = status => async e => { await api('admin/claim/' + c.id, { status, decision: e.decision.value, amount: status === 'rejected' ? 0 : +e.amount.value }); draw(); };
       const f = form([field(t('decision'), 'decision', { area: true, required: true, minlength: 5, maxlength: 1000 }), num(t('decided'), 'amount', c.amount, 0, 1000000)], t('accept'), go('resolved')); f.append(h('div', { class: 'actions' }, action(t('deny'), () => f.reportValidity() && go('rejected')(f.elements)))); return f; })())) : h('p', { class: 'muted' }, t('none')),
-  h('h2', {}, `${t('archive')} (${d.archive.length})`), d.archive.length ? d.archive.map(b => { let open = false; return h('details', { class: 'card', ontoggle: ev => { if (open) return; open = true; ev.target.append(h('div', {}, bothPhotos(b, id => '/api/admin/photo/' + id), photoRow(otherPhotos(b), id => '/api/admin/photo/' + id))); } }, h('summary', {}, h('b', {}, b.code), ` · ${b.shop.name} · ${b.name} · ${new Date(b.in_at).toLocaleString(lang ? 'en-GB' : 'tr-TR', { dateStyle: 'medium', timeStyle: 'short' })}`)); }) : h('p', { class: 'muted' }, t('none')),
+  h('h2', {}, `${t('archive')} (${d.archive.length})`), d.archive.length ? d.archive.map(b => { let open = false; return h('details', { class: 'card', ontoggle: ev => { if (open) return; open = true; ev.target.append(h('div', {}, bothPhotos(b, id => 'api/admin/photo/' + id), photoRow(otherPhotos(b), id => 'api/admin/photo/' + id))); } }, h('summary', {}, h('b', {}, b.code), ` · ${b.shop.name} · ${b.name} · ${new Date(b.in_at).toLocaleString(lang ? 'en-GB' : 'tr-TR', { dateStyle: 'medium', timeStyle: 'short' })}`)); }) : h('p', { class: 'muted' }, t('none')),
   h('h2', {}, t('shops')), others.map(shopCard),
   h('h2', {}, t('report')), d.report.length ? h('div', { class: 'scroll' }, h('table', {}, h('tr', {}, ['mon', 'shop', 'count', 'revenue', 'due'].map(k => h('th', {}, t(k)))), d.report.map(r => h('tr', {}, [r.month, r.name, r.count, money(r.total), money(r.due)].map(v => h('td', {}, String(v))))))) : h('p', { class: 'muted' }, t('none'))];
 }

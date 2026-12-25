@@ -33,7 +33,7 @@ The Flutter app (iOS and Android) covers the customer and shop sides and uses th
 
 ## Design
 
-One idea, the square: a space in a shop, a letter of a code, a price on the map and a photo are all squares. Red marks the single main action, green marks what is stored, everything else stays quiet. Logo, bag icons and posters are drawn in code.
+Black, with one idea: the square. A space in a shop, a letter of a code, a price on the map and a photo are all squares. White squares carry information, red marks the single main action, green marks what is stored. The map uses a black style made for this project ([`web/tools/map-style.mjs`](web/tools/map-style.mjs)), so prices are the brightest thing on it. Logo, bag icons and posters are drawn in code; the posters keep a light version for print.
 
 <p><img src="docs/images/poster-tr.png" width="32%" alt="Poster in Turkish"> <img src="docs/images/poster-photos.png" width="32%" alt="Poster about the two photos"> <img src="docs/images/poster-en.png" width="32%" alt="Poster in English"></p>
 
@@ -50,7 +50,7 @@ Flutter app (iOS, Android) ─────┘
 | Server | Node 24, `node:sqlite`, no npm packages | One small process, nothing to patch in a dependency tree |
 | Web | Vanilla JavaScript, one stylesheet | No build step; the page is built from text nodes, so user content cannot become markup |
 | Mobile | Flutter | One codebase; texts are generated from the web app's translations |
-| Map | MapLibre with OpenFreeMap vector tiles | Sharp on phones, no API key, no tracking cookies |
+| Map | MapLibre with OpenFreeMap vector tiles and an own black style | Sharp on phones, no API key, the same map on web and mobile |
 | Hosting | Docker on an Oracle Cloud VM | Read-only container, all capabilities dropped, non-root user |
 
 ## Security and privacy

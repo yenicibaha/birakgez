@@ -96,7 +96,7 @@ class _Room extends StatelessWidget {
           yield Semantics(
               button: true,
               child: Material(
-                  color: !stored ? Colors.white : late ? red : green,
+                  color: !stored ? paper : late ? red : green,
                   shape: stored ? const RoundedRectangleBorder() : const RoundedRectangleBorder(side: BorderSide(color: ink, width: 1.5)),
                   child: InkWell(
                       onTap: () => open(b['code']),
@@ -114,7 +114,7 @@ class _Room extends StatelessWidget {
         for (var i = 0; i < drawn; i++) ColoredBox(color: soft, child: i == drawn - 1 && free > drawn ? Padding(padding: const EdgeInsets.all(6), child: FittedBox(child: Text(a.t('freeN', {'n': free - drawn + 1}), style: const TextStyle(color: muted, fontWeight: FontWeight.w700)))) : null),
       ]),
       const SizedBox(height: 10),
-      Wrap(spacing: 16, runSpacing: 4, children: [key(green, a.t('full1')), key(Colors.white, a.t('due1'), edge: true), key(line, a.t('free1'))]),
+      Wrap(spacing: 16, runSpacing: 4, children: [key(green, a.t('full1')), key(paper, a.t('due1'), edge: true), key(line, a.t('free1'))]),
     ]);
   }
 }

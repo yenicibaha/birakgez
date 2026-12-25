@@ -50,7 +50,7 @@ class _HomeState extends State<Home> {
     ];
     return Scaffold(
       appBar: tab == 0 ? null : TopBar(a.t(tab == 1 ? 'my' : 'forShops'), actions: actions),
-      body: switch (tab) { 0 => const AnnotatedRegion(value: SystemUiOverlayStyle.dark, child: FindPage()), 1 => const MyBookingsPage(), _ => const ShopHome() },
+      body: switch (tab) { 0 => const AnnotatedRegion(value: SystemUiOverlayStyle.light, child: FindPage()), 1 => const MyBookingsPage(), _ => const ShopHome() },
       bottomNavigationBar: _Nav(tab, (i) => setState(() => tab = i)),
     );
   }
@@ -64,7 +64,7 @@ class _Nav extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = AppScope.of(context), items = [(Icons.luggage_outlined, a.t('nav_find')), (Icons.confirmation_number_outlined, a.t('my')), (Icons.storefront_outlined, a.t('forShops'))];
     return Material(
-        color: Colors.white,
+        color: paper,
         child: SafeArea(
             top: false,
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

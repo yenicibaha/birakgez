@@ -26,7 +26,7 @@ class SavedBooking {
 
 /// Server access plus the few things kept on the device: language, shop session and booking tokens.
 class AppState extends ChangeNotifier {
-  AppState({http.Client? client, this.base = apiBase, this.mapStyle = 'https://tiles.openfreemap.org/styles/liberty', this.storage = const FlutterSecureStorage(), this.now = DateTime.now}) : _http = client ?? http.Client();
+  AppState({http.Client? client, this.base = apiBase, this.mapStyle = 'assets/map-dark.json', this.storage = const FlutterSecureStorage(), this.now = DateTime.now}) : _http = client ?? http.Client();
 
   final http.Client _http;
   final String base, mapStyle;

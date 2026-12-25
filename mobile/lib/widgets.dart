@@ -111,13 +111,13 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = switch (status) {
       'active' || 'returned' || 'resolved' => green,
-      'suspended' || 'cancelled' || 'expired' || 'rejected' => bad,
+      'suspended' || 'cancelled' || 'expired' || 'rejected' => stop,
       _ => ink,
     };
     return Container(
         color: c,
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        child: Text(AppScope.of(context).t('s_$status'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)));
+        child: Text(AppScope.of(context).t('s_$status'), style: TextStyle(color: c == ink ? onInk : Colors.white, fontWeight: FontWeight.w700, fontSize: 15)));
   }
 }
 

@@ -168,9 +168,9 @@ class _FindPageState extends State<FindPage> {
     return Stack(children: [
       Positioned.fill(
           child: a.mapStyle.isEmpty
-              ? const ColoredBox(color: Color(0xFFE6EAE7))
+              ? const ColoredBox(color: Color(0xFF121416))
               : MapLibreMap(
-                  options: MapOptions(style: MapStyle.url(a.mapStyle), initCamera: const CameraUpdate.position(center: istanbul, zoom: 11), maxZoom: 19, maxPitch: const PitchLimit.fixed(0), bearingLimit: const BearingLimit.locked(), loadColor: const Color(0xFFE6EAE7)),
+                  options: MapOptions(style: MapStyle.asset(a.mapStyle), initCamera: const CameraUpdate.position(center: istanbul, zoom: 11), maxZoom: 19, maxPitch: const PitchLimit.fixed(0), bearingLimit: const BearingLimit.locked(), loadColor: const Color(0xFF121416)),
                   onMapCreated: (c) {
                     map = c;
                     _frame();
@@ -189,7 +189,7 @@ class _FindPageState extends State<FindPage> {
           right: 0,
           child: Material(
               key: top,
-              color: Colors.white,
+              color: paper,
               child: SafeArea(
                   bottom: false,
                   child: Padding(
@@ -225,14 +225,14 @@ class _FindPageState extends State<FindPage> {
       Align(
           alignment: Alignment.centerLeft,
           child: ColoredBox(
-              color: Colors.white70,
+              color: const Color(0xCC0F1113),
               child: Wrap(children: [
                 for (final (name, url) in const [('OpenFreeMap', 'https://openfreemap.org'), ('© OpenMapTiles', 'https://openmaptiles.org'), ('© OpenStreetMap', 'https://www.openstreetmap.org/copyright')])
                   InkWell(onTap: () => openUrl(context, url), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3), child: Text(name, style: const TextStyle(fontSize: 11)))),
               ]))),
       if (list.isNotEmpty)
         Container(
-            color: Colors.white,
+            color: paper,
             height: 66 + scale.scale(54),
             child: ListView.separated(
                 controller: tiles,
@@ -242,7 +242,7 @@ class _FindPageState extends State<FindPage> {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) => _Tile(list[i], on: i == picked, nearest: here != null && i == 0, tap: () => pick(i)))),
       Container(
-          color: Colors.white,
+          color: paper,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
           child: error != null
               ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(a.error(error!)), const SizedBox(height: 10), OutlinedButton(onPressed: load, child: Text(a.t('retry')))])
@@ -279,7 +279,7 @@ class _Chosen extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(s['name'], style: Theme.of(context).textTheme.titleMedium),
       Text('${s['district']}$far'),
-      Text.rich(TextSpan(children: [TextSpan(text: shut ?? a.t('openNow'), style: TextStyle(fontWeight: FontWeight.w700, color: shut == null ? green : bad)), TextSpan(text: ' ${s['open']}-${s['close']}')])),
+      Text.rich(TextSpan(children: [TextSpan(text: shut ?? a.t('openNow'), style: TextStyle(fontWeight: FontWeight.w700, color: shut == null ? ok : bad)), TextSpan(text: ' ${s['open']}-${s['close']}')])),
       if (s['is_demo']) Text(a.t('demo'), style: const TextStyle(color: bad, fontWeight: FontWeight.w600, fontSize: 15)),
       const SizedBox(height: 12),
       Row(children: [
@@ -297,7 +297,7 @@ class _Tile extends StatelessWidget {
   final VoidCallback tap;
   @override
   Widget build(BuildContext context) {
-    final a = AppScope.of(context), c = on ? Colors.white : ink;
+    final a = AppScope.of(context), c = on ? onInk : ink;
     return Semantics(
         button: true,
         selected: on,
@@ -341,8 +341,8 @@ class _Pin extends StatelessWidget {
                 width: 58,
                 height: 58,
                 padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(color: on ? red : shop['free'] > 0 ? Colors.white : line, border: Border.all(color: on ? red : ink, width: 1.5)),
-                child: FittedBox(child: Column(children: [Text('${shop['price_small']}', style: TextStyle(color: on ? Colors.white : ink, fontWeight: FontWeight.w700, fontSize: 22, height: 1)), Text('TL', style: TextStyle(color: on ? Colors.white : ink, fontWeight: FontWeight.w600, fontSize: 12, height: 1.2))]))),
+                decoration: BoxDecoration(color: on ? red : shop['free'] > 0 ? ink : line, border: Border.all(color: on ? red : ink, width: 1.5)),
+                child: FittedBox(child: Column(children: [Text('${shop['price_small']}', style: TextStyle(color: on ? Colors.white : shop['free'] > 0 ? onInk : muted, fontWeight: FontWeight.w700, fontSize: 22, height: 1)), Text('TL', style: TextStyle(color: on ? Colors.white : shop['free'] > 0 ? onInk : muted, fontWeight: FontWeight.w600, fontSize: 12, height: 1.2))]))),
             CustomPaint(size: const Size(12, 7), painter: _Tip(on ? red : ink)),
           ])));
 }
@@ -396,8 +396,8 @@ class _ReservePageState extends State<ReservePage> {
           child: ColoredBox(
               color: soft,
               child: Stack(children: [
-                Center(child: FractionallySizedBox(widthFactor: .54, heightFactor: .54, child: FittedBox(child: Bag(80, large: big, weight: 2, color: value > 0 ? ink : const Color(0xFF7C8A82))))),
-                Positioned(right: 0, top: 0, child: Container(width: 46, height: 46, padding: const EdgeInsets.all(8), color: value > 0 ? ink : null, child: FittedBox(child: Text('$value', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: value > 0 ? Colors.white : muted))))),
+                Center(child: FractionallySizedBox(widthFactor: .54, heightFactor: .54, child: FittedBox(child: Bag(80, large: big, weight: 2, color: value > 0 ? ink : const Color(0xFF77827E))))),
+                Positioned(right: 0, top: 0, child: Container(width: 46, height: 46, padding: const EdgeInsets.all(8), color: value > 0 ? ink : null, child: FittedBox(child: Text('$value', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: value > 0 ? onInk : muted))))),
               ]))),
       Row(children: [
         step('-1', Icons.remove, value > 0 && small + large > 1 ? () => setState(() => set(value - 1)) : null),
@@ -548,7 +548,7 @@ class BookingRow extends StatelessWidget {
       onTap: tap,
       child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFFD3DBD6)))),
+          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: Color(0xFF2D3236)))),
           child: Row(children: [
             SizedBox(width: 88, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(code, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18, letterSpacing: 1)))),
             const SizedBox(width: 12),

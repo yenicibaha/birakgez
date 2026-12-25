@@ -1,6 +1,6 @@
-// Generates lib/strings.dart from the web app's i18n.js so both apps share one set of texts.
+// Generates lib/strings.dart from the web app's i18n.js and copies the map style, so both apps share them.
 // Usage: node tool/gen_strings.mjs /path/to/birakgez/public/i18n.js
-import { writeFileSync } from 'node:fs';
+import { copyFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 const { T } = await import(pathToFileURL(process.argv[2]));
 const q = s => `'${s.replaceAll('\\', '\\\\').replaceAll("'", "\\'").replaceAll('$', '\\$')}'`;
@@ -9,3 +9,4 @@ const strings = <String, List<String>>{
 ${Object.entries(T).map(([k, [tr, en]]) => `  ${q(k)}: [${q(tr)}, ${q(en)}],`).join('\n')}
 };
 `);
+copyFileSync(new URL('./map-dark.json', pathToFileURL(process.argv[2])), new URL('../assets/map-dark.json', import.meta.url));

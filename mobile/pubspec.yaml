@@ -26,6 +26,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/map-dark.json
   fonts:
     - family: Asap
       fonts:

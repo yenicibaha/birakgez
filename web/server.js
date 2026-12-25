@@ -234,6 +234,8 @@ export function createApp(opt = {}) {
   const hits = new Map();
   const limit = (key, max, ms) => {
     if (!cfg.limits) return;
+    // The portfolio copy sits behind a proxy that hides visitors' addresses, so they share these three counters.
+    if (cfg.portfolio && /^(all|book|reg):/.test(key)) max *= 10;
     const now = cfg.now(), h = hits.get(key);
     if (!h || h.until < now) { hits.set(key, { n: 1, until: now + ms }); return; }
     need(++h.n <= max, 'too_many', 429);
@@ -459,11 +461,11 @@ export function createApp(opt = {}) {
     ['GET', '/api/admin/photo/:id', c => { asAdmin(c); return sendPhoto(c, +c.p.id); }],
   ].map(([m, p, fn]) => ({ m, fn, re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[\\w-]+)') + '$'), big: /\/(in|out|claim|photos)$/.test(p), auth: p === '/api/shop', mid: p === '/api/shop' || p === '/api/shop/register' }));
 
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
   const files = new Map(readdirSync(join(HERE, 'public')).map(f => ['/' + f, { type: TYPES[extname(f)], data: readFileSync(join(HERE, 'public', f)) }]));
   // Plain pages for the app stores and for people without JavaScript.
   const esc = v => String(v).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
-  const page = (title, html) => ({ type: TYPES['.html'], data: `<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} - BırakGez</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><header id="top"><a class="brand" href="/">BırakGez</a></header>${cfg.portfolio ? '<p id="demobar">Portfolyo demosu: gerçek bilgi girmeyin. Rezervasyonlar her gece silinir. / Portfolio demo: do not enter real details. Bookings are deleted every night.</p>' : ''}<main>${html}</main></html>` });
+  const page = (title, html) => ({ type: TYPES['.html'], data: `<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} - BırakGez</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><header id="top"><a class="brand" href="./">BırakGez</a></header>${cfg.portfolio ? '<p id="demobar">Portfolyo demosu: gerçek bilgi girmeyin. Rezervasyonlar her gece silinir. / Portfolio demo: do not enter real details. Bookings are deleted every night.</p>' : ''}<main>${html}</main></html>` });
   const who = cfg.operatorName ? `<p>${esc(cfg.operatorName)}, ${esc(cfg.operatorContact)}</p>` : '<p>Henüz tanımlanmadı. / Not set yet.</p>';
   const terms = i => TERMS[i].map(([a, b]) => `<h2>${esc(a)}</h2><p>${esc(b.replace('{n}', cfg.retentionDays))}</p>`).join('');
   const pages = new Map([
