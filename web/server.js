@@ -461,7 +461,7 @@ export function createApp(opt = {}) {
     ['GET', '/api/admin/photo/:id', c => { asAdmin(c); return sendPhoto(c, +c.p.id); }],
   ].map(([m, p, fn]) => ({ m, fn, re: new RegExp('^' + p.replace(/:(\w+)/g, '(?<$1>[\\w-]+)') + '$'), big: /\/(in|out|claim|photos)$/.test(p), auth: p === '/api/shop', mid: p === '/api/shop' || p === '/api/shop/register' }));
 
-  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+  const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
   const files = new Map(readdirSync(join(HERE, 'public')).map(f => ['/' + f, { type: TYPES[extname(f)], data: readFileSync(join(HERE, 'public', f)) }]));
   // Plain pages for the app stores and for people without JavaScript.
   const esc = v => String(v).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[x]);
